@@ -704,20 +704,45 @@ ScrollReveal().reveal(".contact__form", {
 });
 
 
-// ==================== リアルタイムアクセス解析送信 ====================
-(function sendAccessLog() {
+// ==================== リアルタイムアクセス解析送信（IP・地域対応版） ====================
+(async function sendAccessLog() {
   const ANALYTICS_GAS_URL = "https://script.google.com/macros/s/AKfycbyC3hCr4aXazfHapO5oR55txnZIY7FXBkvBmrPt2FEEiEGpQEOYtBgXwF6qqptDU8gq/exec";
   if (!ANALYTICS_GAS_URL || ANALYTICS_GAS_URL.includes("ここに")) return;
 
-  // 同じタブでの連続リロード重複を少し防ぎたい場合は sessionStorage を利用可能
   const savedLang = localStorage.getItem("preferredLang") || "ja";
+  let ipAddress = "取得不可";
+  let regionInfo = "";
+
+  // IPアドレスと国・地域を取得（タイムアウト対策で最大2秒待機）
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
+    const res = await fetch("https://ipapi.co/json/", { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const geo = await res.json();
+      ipAddress = geo.ip || "取得不可";
+      regionInfo = [geo.country_name, geo.region, geo.city].filter(Boolean).join(" / ");
+    }
+  } catch (_) {
+    // 広告ブロッカー等でIP取得がブロックされた場合もアクセスログ自体は送信する
+    try {
+      const resFallback = await fetch("https://api.ipify.org?format=json");
+      if (resFallback.ok) {
+        const data = await resFallback.json();
+        ipAddress = data.ip || "取得不可";
+      }
+    } catch (__) {}
+  }
 
   const payload = {
     url: window.location.href,
     referrer: document.referrer || "直接アクセス",
     lang: savedLang,
     screenWidth: window.innerWidth,
-    userAgent: navigator.userAgent
+    userAgent: navigator.userAgent,
+    ip: ipAddress,
+    region: regionInfo
   };
 
   fetch(ANALYTICS_GAS_URL, {
