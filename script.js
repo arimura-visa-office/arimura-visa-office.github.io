@@ -702,3 +702,49 @@ ScrollReveal().reveal(".contact__form", {
   ...slowScrollOption,
   delay: 250,
 });
+
+
+// ==================== リアルタイムアクセス解析送信 ====================
+(function sendAccessLog() {
+  const ANALYTICS_GAS_URL = "https://script.google.com/macros/s/AKfycbyC3hCr4aXazfHapO5oR55txnZIY7FXBkvBmrPt2FEEiEGpQEOYtBgXwF6qqptDU8gq/exec";
+  if (!ANALYTICS_GAS_URL || ANALYTICS_GAS_URL.includes("ここに")) return;
+
+  // 同じタブでの連続リロード重複を少し防ぎたい場合は sessionStorage を利用可能
+  const savedLang = localStorage.getItem("preferredLang") || "ja";
+
+  const payload = {
+    url: window.location.href,
+    referrer: document.referrer || "直接アクセス",
+    lang: savedLang,
+    screenWidth: window.innerWidth,
+    userAgent: navigator.userAgent
+  };
+
+  fetch(ANALYTICS_GAS_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
