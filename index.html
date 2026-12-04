@@ -251,7 +251,9 @@
           IMMIGRATION &amp; VISA SPECIALIST｜AKASAKA, TOKYO
         </p>
 
-        <div class="hero__message__layer active" id="msg-layer-0">
+        <!-- カクつきを防ぐ2レイヤー重ね合わせクロスフェード領域 -->
+        <div class="hero__message__stack" id="hero-message-stack">
+          <div class="hero__message__layer active" id="msg-layer-0">
             <h1 class="hero__title">
               有村行政書士事務所｜Arimura Visa Office<br />
               <span style="font-size: 0.65em; font-weight: 500; display: block; margin-top: 8px;">
@@ -263,6 +265,11 @@
               English-speaking Immigration &amp; Visa Lawyer in Akasaka, Tokyo (Work, Business Manager, Permanent Resident &amp; Spouse Visas).
             </p>
           </div>
+          <div class="hero__message__layer" id="msg-layer-1" aria-hidden="true">
+            <h1 class="hero__title"></h1>
+            <p class="section__description hero__desc"></p>
+          </div>
+        </div>
 
         <div class="header__actions">
           <div class="header__link">
